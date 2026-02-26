@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Manager</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins', sans-serif;
+}
+
+body{
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  min-height:100vh;
+}
+
+/* Center Login */
+.center{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+/* Glass Card */
+.card{
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(15px);
+  border-radius:15px;
+  padding:30px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  width:100%;
+  max-width:420px;
+  color:#fff;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+/* Inputs */
+input, textarea{
+  width:100%;
+  padding:12px;
+  margin:12px 0;
+  border:none;
+  border-radius:8px;
+  outline:none;
+  background:rgba(255,255,255,0.2);
+  color:#fff;
+  font-size:14px;
+}
+
+input::placeholder,
+textarea::placeholder{
+  color:#eee;
+}
+
+textarea{
+  resize:none;
+}
+
+/* Buttons */
+button{
+  width:-1%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background: linear-gradient(135deg,#ff6a00,#ee0979);
+  color:#fff;
+  font-weight:500;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* Header */
+header{
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+  color:#fff;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* Container */
+.container{
+  padding:30px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+
+/* Event Item */
+.event{
+  background: rgba(255,255,255,0.1);
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:10px;
+  transition:0.3s;
+}
+
+.event:hover{
+  background: rgba(255,255,255,0.2);
+}
+
+.event h4{
+  margin-bottom:5px;
+}
+
+.event small{
+  opacity:0.8;
+}
+
+.event button{
+  width:auto;
+  margin-top:8px;
+  margin-right:8px;
+  padding:6px 10px;
+  font-size:12px;
+}
+
+.event button:first-of-type{
+  background:#00c853;
+}
+
+.event button:last-of-type{
+  background:#d50000;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .container{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Login Section -->
+<div id="loginPage" class="center">
+  <div class="card">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- Dashboard Section -->
+<div id="dashboard" style="display:none;">
+
+<header>
+  <h2>Event Dashboard</h2>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+  <!-- Add Event -->
+  <div class="card">
+    <h3>Add Event</h3>
+    <input type="text" id="title" placeholder="Event Title">
+    <input type="date" id="date">
+    <textarea id="description" placeholder="Event Description"></textarea>
+    <button onclick="addEvent()">Add Event</button>
+  </div>
+
+  <!-- Event List -->
+  <div class="card">
+    <h3>Event List</h3>
+    <div id="eventList"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+
+// Check login on load
+window.onload = function(){
+  if(localStorage.getItem("loggedIn")){
+    showDashboard();
+  }
+}
+
+// Login (Dummy)
+function login(){
+  const user = document.getElementById("username").value;
+  const pass = document.getElementById("password").value;
+
+  if(user && pass){
+    localStorage.setItem("loggedIn", "true");
+    showDashboard();
+  } else{
+    alert("Enter Username & Password");
+  }
+}
+
+// Logout
+function logout(){
+  localStorage.removeItem("loggedIn");
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("loginPage").style.display="flex";
+}
+
+// Show Dashboard
+function showDashboard(){
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  loadEvents();
+}
+
+// Get Events
+function getEvents(){
+  return JSON.parse(localStorage.getItem("events")) || [];
+}
+
+// Save Events
+function saveEvents(events){
+  localStorage.setItem("events", JSON.stringify(events));
+}
+
+// Add Event
+function addEvent(){
+  const title = document.getElementById("title").value;
+  const date = document.getElementById("date").value;
+  const description = document.getElementById("description").value;
+
+  if(!title || !date){
+    alert("Please fill required fields");
+    return;
+  }
+
+  const events = getEvents();
+  events.push({
+    id: Date.now(),
+    title,
+    date,
+    description
+  });
+
+  saveEvents(events);
+
+  document.getElementById("title").value="";
+  document.getElementById("date").value="";
+  document.getElementById("description").value="";
+
+  loadEvents();
+}
+
+// Load Events
+function loadEvents(){
+  const eventList = document.getElementById("eventList");
+  eventList.innerHTML="";
+  const events = getEvents();
+
+  events.forEach(event=>{
+    eventList.innerHTML += `
+      <div class="event">
+        <h4>${event.title}</h4>
+        <small>${event.date}</small>
+        <p>${event.description}</p>
+        <button onclick="editEvent(${event.id})">Edit</button>
+        <button onclick="deleteEvent(${event.id})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+// Delete Event
+function deleteEvent(id){
+  let events = getEvents();
+  events = events.filter(e => e.id !== id);
+  saveEvents(events);
+  loadEvents();
+}
+
+// Edit Event
+function editEvent(id){
+  let events = getEvents();
+  const event = events.find(e => e.id === id);
+
+  document.getElementById("title").value = event.title;
+  document.getElementById("date").value = event.date;
+  document.getElementById("description").value = event.description;
+
+  deleteEvent(id);
+}
+
+</script>
+
+</body>
+</html>
